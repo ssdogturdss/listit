@@ -1,0 +1,34 @@
+# Compiles this SwiftUI app on a real Mac (GitHub's macOS runner).
+# Push this project to GitHub and this runs automatically.
+# Note: macOS minutes are free on public repos and billed on private ones.
+# This proves the Swift compiles. It does NOT sign or install the app —
+# for installing on your phone use Clownin Build -> Build iPhone app,
+# or Xcode Cloud (see README-SWIFTUI.md).
+name: iOS (SwiftUI compile check)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Build for iOS Simulator (no signing)
+        run: |
+          xcodebuild \
+            -project MyApp.xcodeproj \
+            -scheme MyApp \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Upload simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyApp-simulator-build
+          path: DerivedData/Build/Products/Debug-iphonesimulator/MyApp.app
+          if-no-files-found: warn
